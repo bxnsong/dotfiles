@@ -6,7 +6,6 @@
     [
       ffmpeg-full
       ngrok
-      nodejs_22
       pnpm
       yt-dlp
     ]

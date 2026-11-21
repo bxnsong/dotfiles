@@ -22,6 +22,7 @@
         fd
         just
         nixfmt
+        (if stdenv.hostPlatform.isDarwin then nodejs_26 else nodejs_22)
         ripgrep
         rustup
         statix

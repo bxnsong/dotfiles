@@ -16,7 +16,7 @@ sketchybar --bar \
 # label.color=0xffffffff
 # background.color=0x9924273a
 sketchybar --default \
-    background.color=0x66494d64 \
+    background.color=0xff494d64 \
     background.corner_radius=5 \
     background.height=26 \
     icon.font="$FONT_FACE:Medium:15.0" \
@@ -83,6 +83,15 @@ sketchybar --add item cpu right \
     icon= \
     update_freq=10 \
     script="$PLUGIN_DIR/cpu.sh"
+
+sketchybar --add item random_number right \
+    --set random_number \
+    background.padding_left=8 \
+    icon=󰝮 \
+    label.width=21 \
+    label.align=right \
+    update_freq=4 \
+    script="$PLUGIN_DIR/random_number.sh"
 
 ##### Finalizing Setup #####
 sketchybar --update

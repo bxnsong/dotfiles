@@ -1,12 +1,12 @@
 _: {
   homebrew = {
-    brews = [
-      "leetgo"
-    ];
+    brews = [ ];
     casks = [
+      "crest-browser"
+      "firefox"
+      "macpacker"
       "onedrive"
       "orbstack"
-      "firefox"
     ];
   };
 }

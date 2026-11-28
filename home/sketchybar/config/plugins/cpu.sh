@@ -20,20 +20,19 @@ if [[ -n "$MACMON_OUTPUT" ]]; then
                     (.ecpu_usage[1] * $efficiency_cores)
                 ) / ($performance_cores + $efficiency_cores) * 100
             end
-        ) | "\($temperature)°C\t\(round)%"
+        ) | "\($temperature)\t\(round)"
         ' <<< "$MACMON_OUTPUT" 2>/dev/null)
 fi
 
 if [[ -n "$METRICS" ]]; then
     IFS=$'\t' read -r TEMPERATURE CPU_USAGE <<< "$METRICS"
-    LABEL="$TEMPERATURE  $CPU_USAGE"
+    printf -v LABEL '%d°C  %2d%%' "$TEMPERATURE" "$CPU_USAGE"
 
-    TEMPERATURE_VALUE=${TEMPERATURE%°C}
-    if (( TEMPERATURE_VALUE < 60 )); then
+    if (( TEMPERATURE < 60 )); then
         COLOR=0xffa6da95
-    elif (( TEMPERATURE_VALUE < 80 )); then
+    elif (( TEMPERATURE < 80 )); then
         COLOR=0xffeed49f
-    elif (( TEMPERATURE_VALUE < 90 )); then
+    elif (( TEMPERATURE < 90 )); then
         COLOR=0xfff5a97f
     else
         COLOR=0xffed8796

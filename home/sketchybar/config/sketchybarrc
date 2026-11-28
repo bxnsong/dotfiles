@@ -6,6 +6,8 @@ sketchybar --bar \
     height=32 \
     color=0x00000000 \
     margin=0 \
+    y_offset=1 \
+    notch_offset=2 \
     sticky=on \
     padding_left=16 \
     padding_right=16 \

@@ -286,8 +286,8 @@ in
     };
     global.autoUpdate = true;
     casks = [
-      "arc"
       "desktoppr"
+      "thebrowsercompany-dia"
     ];
     brews = [ ];
     taps = builtins.attrNames config.nix-homebrew.taps;

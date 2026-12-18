@@ -145,7 +145,7 @@
       enable = true;
       settings = {
         user = {
-          name = "Ben Soh";
+          name = lib.mkDefault "Ben Soh";
           email = lib.mkDefault "ben.xiao.soh@gmail.com";
         };
         core = {

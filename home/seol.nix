@@ -6,10 +6,7 @@ let
   };
 in
 {
-  home.packages = with pkgs; [
-    download-song
-    yt-dlp
-  ];
+  home.packages = [ download-song ];
 
   programs.go.enable = true;
 }

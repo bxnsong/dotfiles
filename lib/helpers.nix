@@ -1,4 +1,9 @@
 { inputs, ... }:
+let
+  inherit (inputs.nixpkgs) lib;
+  optionalModule = path: lib.optional (builtins.pathExists path) path;
+  homeModules = hostname: [ ../home ] ++ optionalModule ../home/${hostname}.nix;
+in
 {
   mkLinux =
     {
@@ -6,26 +11,17 @@
       username ? "ben",
       system ? "x86_64-linux",
     }:
-    let
-      inherit (inputs.nixpkgs) lib;
-      customUserPath = ./../home/${hostname}.nix;
-      pkgs = import inputs.nixpkgs { inherit system; };
-    in
     inputs.home-manager.lib.homeManagerConfiguration {
-      inherit pkgs;
-
-      extraSpecialArgs = {
-        inherit inputs;
-        userConfig = {
-          inherit username;
-          homeDirectory = "/home/${username}";
-        };
-      };
-
-      modules = [
-        ./../home
-      ]
-      ++ lib.optionals (builtins.pathExists (customUserPath)) [ customUserPath ];
+      pkgs = import inputs.nixpkgs { inherit system; };
+      extraSpecialArgs = { inherit inputs; };
+      modules = homeModules hostname ++ [
+        {
+          home = {
+            inherit username;
+            homeDirectory = "/home/${username}";
+          };
+        }
+      ];
     };
 
   mkDarwin =
@@ -34,38 +30,23 @@
       username ? "ben",
       system ? "aarch64-darwin",
     }:
-    let
-      inherit (inputs.nixpkgs) lib;
-      customConfPath = ./../hosts/darwin/${hostname}.nix;
-      customUserPath = ./../home/${hostname}.nix;
-    in
     inputs.nix-darwin.lib.darwinSystem {
       specialArgs = { inherit system inputs username; };
       modules = [
         ../hosts/common/darwin.nix
       ]
-      ++ lib.optionals (builtins.pathExists (customConfPath)) [ customConfPath ]
+      ++ optionalModule ../hosts/darwin/${hostname}.nix
       ++ [
         inputs.home-manager.darwinModules.home-manager
         {
           networking.hostName = hostname;
           networking.computerName = hostname;
-          home-manager.useGlobalPkgs = true;
-          home-manager.useUserPackages = true;
-          home-manager.backupFileExtension = "backup";
-          home-manager.extraSpecialArgs = {
-            inherit inputs;
-            userConfig = {
-              inherit username;
-              homeDirectory = "/Users/${username}";
-            };
-          };
-          home-manager.users.${username} = {
-            imports = [
-              ./../home
-              ./../home/default.darwin.nix
-            ]
-            ++ lib.optionals (builtins.pathExists (customUserPath)) [ customUserPath ];
+          home-manager = {
+            useGlobalPkgs = true;
+            useUserPackages = true;
+            backupFileExtension = "backup";
+            extraSpecialArgs = { inherit inputs; };
+            users.${username}.imports = homeModules hostname ++ [ ../home/default.darwin.nix ];
           };
         }
         inputs.nix-homebrew.darwinModules.nix-homebrew
@@ -79,7 +60,7 @@
             };
             enableRosetta = true;
             autoMigrate = true;
-            user = "${username}";
+            user = username;
             taps = with inputs; {
               "homebrew/homebrew-core" = homebrew-core;
               "homebrew/homebrew-cask" = homebrew-cask;
@@ -88,7 +69,6 @@
             mutableTaps = false;
           };
         }
-
       ];
     };
 }

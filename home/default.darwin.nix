@@ -1,4 +1,4 @@
-{ pkgs, inputs, ... }:
+{ pkgs, ... }:
 let
   barHeight = 32;
   # Override only the bar labels, keeping OmniWM's widget behavior and popovers.
@@ -21,20 +21,18 @@ let
   '';
 in
 {
-  home.packages =
-    with pkgs;
-    [
-      btop
-      discord
-      jq
-      (pnpm.override { nodejs-slim = nodejs-slim_26; })
-      raycast
-    ]
-    ++ [
-      inputs.codex-cli-nix.packages.${pkgs.stdenv.hostPlatform.system}.default
-    ];
+  home.packages = with pkgs; [
+    discord
+    raycast
+  ];
 
-  programs.omniwm.enable = true;
+  programs = {
+    btop.enable = true;
+    ghostty.package = pkgs.ghostty-bin;
+    jq.enable = true;
+    omniwm.enable = true;
+    pnpm.package = pkgs.pnpm.override { nodejs-slim = pkgs.nodejs-slim_26; };
+  };
 
   xdg.configFile."omniwm/shell/fonts".source = "${barAssets}/fonts";
   xdg.configFile."omniwm/shell/widgets" = {

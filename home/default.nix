@@ -1,36 +1,27 @@
 {
   pkgs,
   lib,
-  userConfig,
+  inputs,
   config,
   ...
 }:
 {
   home = {
     stateVersion = "25.11";
-    inherit (userConfig) username homeDirectory;
 
     packages =
       with pkgs;
       [
         biome
         chafa
-        delta
-        difftastic
-        eza
-        fastfetch
-        fd
         just
         nixfmt
         (if stdenv.hostPlatform.isDarwin then nodejs_26 else nodejs_22)
-        ripgrep
         rustup
         statix
         tldr
         tree-sitter
         unzip
-        uv
-        zoxide
       ]
       # Let macOS use Apple's compiler so linking finds the system SDK libraries.
       ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [ pkgs.gcc ];
@@ -40,29 +31,45 @@
 
   programs = {
     home-manager.enable = true;
+    difftastic.enable = true;
+    fastfetch.enable = true;
+    fd.enable = true;
+    pnpm.enable = true;
+    ripgrep.enable = true;
+    uv.enable = true;
+    yt-dlp.enable = true;
+    zoxide.enable = true;
+
+    codex = {
+      enable = true;
+      package = inputs.codex-cli-nix.packages.${pkgs.stdenv.hostPlatform.system}.default;
+    };
+
+    eza = {
+      enable = true;
+      icons = "always";
+    };
 
     zellij = {
       enable = true;
       enableZshIntegration = true;
-      settings.default_mode = "locked";
-      settings.theme = "luna";
-      themes.luna = ''
-        themes {
-          luna {
-            fg 228 228 232
-            bg 6 6 6
-            black 0 0 0
-            red 174 73 73
-            green 111 190 128
-            yellow 217 163 90
-            blue 117 161 199
-            magenta 196 168 214
-            cyan 117 161 199
-            white 199 199 199
-            orange 194 145 106
-          }
-        }
-      '';
+      settings = {
+        default_mode = "locked";
+        theme = "luna";
+        themes.luna = {
+          fg = "#e4e4e8";
+          bg = "#060606";
+          black = "#000000";
+          red = "#ae4949";
+          green = "#6fbe80";
+          yellow = "#d9a35a";
+          blue = "#75a1c7";
+          magenta = "#c4a8d6";
+          cyan = "#75a1c7";
+          white = "#c7c7c7";
+          orange = "#c2916a";
+        };
+      };
     };
 
     lazygit = {
@@ -102,6 +109,7 @@
       enable = true;
       initLua = ''require("config.lazy")'';
       defaultEditor = true;
+      vimAlias = true;
       withPython3 = true;
       withRuby = true;
     };
@@ -111,32 +119,37 @@
       enableCompletion = true;
       autosuggestion.enable = true;
       syntaxHighlighting.enable = true;
-      dotDir = "${config.home.homeDirectory}/.config/zsh";
+      dotDir = "${config.xdg.configHome}/zsh";
       oh-my-zsh = {
         enable = true;
         plugins = [ "gitfast" ];
-        theme = "clean";
       };
       shellAliases = {
         v = "nvim";
-        vim = "nvim";
-        ls = "eza --icons=always";
-        lg = "lazygit";
         cat = "bat";
       };
-      sessionVariables = {
-        EDITOR = "nvim";
-        GIT_EDITOR = "nvim";
-        PATH = "\${PATH}";
-      };
-      initContent = builtins.readFile ./zsh/zshrc;
+      sessionVariables.GIT_EDITOR = config.home.sessionVariables.EDITOR;
+      # Load local settings before Home Manager initializes Zoxide.
+      initContent = lib.mkOrder 850 ''
+        if [[ -f "$HOME/.zshrc.local" ]]; then
+          source "$HOME/.zshrc.local"
+        fi
+      '';
     };
 
     starship = {
       enable = true;
-      enableZshIntegration = true;
-      enableBashIntegration = true;
-      settings = pkgs.lib.importTOML ./starship/starship.toml;
+      settings = lib.importTOML ./starship/starship.toml;
+    };
+
+    delta = {
+      enable = true;
+      enableGitIntegration = true;
+      options = {
+        navigate = true;
+        light = false;
+        features = "catppuccin-mocha";
+      };
     };
 
     git = {
@@ -146,21 +159,14 @@
           name = lib.mkDefault "Ben Soh";
           email = lib.mkDefault "ben.xiao.soh@gmail.com";
         };
-        core = {
-          pager = "delta";
-        };
-        delta = {
-          navigate = true;
-          light = false;
-          features = "catppuccin-mocha";
-        };
+        # Also use Delta for commands outside the module's per-command pagers.
+        core.pager = "delta";
         diff.colorMoved = "default";
         fetch.prune = true;
-        interactive.diffFilter = "delta --color-only";
         merge.conflictstyle = "diff3";
         pull.rebase = true;
       };
-      includes = [ { path = "~/.config/git/themes.gitconfig"; } ];
+      includes = [ { path = ./git/themes.gitconfig; } ];
       ignores = [
         ".neoconf.json"
         "*.swp"
@@ -226,8 +232,6 @@
 
     ghostty = {
       enable = true;
-      package = if pkgs.stdenv.hostPlatform.isLinux then pkgs.ghostty else pkgs.ghostty-bin;
-      enableZshIntegration = true;
       themes = {
         calvera = {
           background = "0c0c1f";
@@ -327,11 +331,8 @@
 
   };
 
-  xdg.configFile = {
-    "git/themes.gitconfig".text = builtins.readFile ./git/themes.gitconfig;
-    nvim = {
-      source = ./nvim/config;
-      recursive = true;
-    };
+  xdg.configFile.nvim = {
+    source = ./nvim/config;
+    recursive = true;
   };
 }

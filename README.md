@@ -1,6 +1,6 @@
 # dotfiles
 
-My Nix configuration for macOS, Linux and WSL2.
+My Nix configuration for Apple Silicon Macs, Linux and WSL2.
 
 ## Setup
 
@@ -15,18 +15,18 @@ Open a new terminal, clone the repo and apply the configuration.
 ```sh
 git clone https://github.com/bxnsong/dotfiles.git
 cd dotfiles
-nix run --inputs-from . nixpkgs#just -- bootstrap
+nix run .#bootstrap
 ```
 
-Bootstrap reuses the configuration for your machine. On a new machine, it asks for your Git commit name and email, then creates and stages a host file. Press Enter to skip either prompt.
+Review the detected machine and choose **Apply** to continue. On a new machine, enter your Git commit name and email or press Enter to skip either field. Bootstrap creates and stages the host file only after you confirm.
 
-Reopen your terminal when setup finishes.
+Reopen your terminal when setup finishes. You can run the setup again with `just bootstrap` to reuse your existing host file.
 
 ## After installation
 
 ### Raycast on macOS
 
-Setup disables Spotlight’s keyboard shortcuts and assigns ⌘Space to Raycast. Launch Raycast once from the terminal to finish setup.
+Setup disables Spotlight’s keyboard shortcuts and assigns ⌘Space to Raycast. Open Raycast when prompted or launch it manually.
 
 ```sh
 open "$HOME/Applications/Home Manager Apps/Raycast.app"

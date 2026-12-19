@@ -19,23 +19,5 @@
     };
     codex-cli-nix.url = "github:sadjow/codex-cli-nix";
   };
-  outputs =
-    inputs:
-    let
-      inherit (import ./lib { inherit inputs; }) mkLinux mkDarwin;
-    in
-    {
-      homeConfigurations = {
-        ben = mkLinux {
-          hostname = "san";
-          username = "ben";
-        };
-      };
-      darwinConfigurations = {
-        seol = mkDarwin {
-          hostname = "seol";
-          username = "ben";
-        };
-      };
-    };
+  outputs = inputs: import ./lib { inherit inputs; };
 }

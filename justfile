@@ -8,25 +8,25 @@ switch:
 switch:
     home-manager switch --flake . --no-update-lock-file
 
-# Check Nix formatting, lint, and evaluate both hosts without switching
+# Check Nix formatting, lint, and evaluate every host without switching
 check:
     fd --extension nix --exec-batch nixfmt --check
     statix check
-    nix eval --no-update-lock-file --raw .#darwinConfigurations.seol.config.system.build.toplevel.drvPath > /dev/null
-    nix eval --no-update-lock-file --raw .#homeConfigurations.ben.activationPackage.drvPath > /dev/null
-    @echo "Checks passed for seol (macOS) and san (WSL)."
+    nix eval --no-update-lock-file --json .#darwinConfigurations --apply 'builtins.mapAttrs (_: host: host.config.system.build.toplevel.drvPath)' > /dev/null
+    nix eval --no-update-lock-file --json .#homeConfigurations --apply 'builtins.mapAttrs (_: host: host.activationPackage.drvPath)' > /dev/null
+    @echo "Checks passed for all hosts."
 
 # Always check and apply the new lock, even in a combined "just check update".
 _update-inputs: && check switch
     nix flake update
 
-# Update inputs, check both hosts, switch, then upgrade Homebrew packages
+# Update inputs, check all hosts, switch, then upgrade Homebrew packages
 [macos]
 update: _update-inputs
     # Switching first activates the new nix-homebrew taps.
     brew upgrade
 
-# Update inputs, check both hosts and switch
+# Update inputs, check all hosts and switch
 [linux]
 update: _update-inputs
 

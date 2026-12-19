@@ -1,4 +1,4 @@
-{ lib, luna, ... }:
+{ luna, ... }:
 let
   inherit (luna) colors;
 in
@@ -9,10 +9,6 @@ in
     git = {
       enable = true;
       settings = {
-        user = {
-          name = lib.mkDefault "Ben Soh";
-          email = lib.mkDefault "ben.xiao.soh@gmail.com";
-        };
         # Also use Delta for commands outside the module's per-command pagers.
         core.pager = "delta";
         diff.colorMoved = "default";

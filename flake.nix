@@ -19,5 +19,5 @@
     };
     codex-cli-nix.url = "github:sadjow/codex-cli-nix";
   };
-  outputs = inputs: import ./lib { inherit inputs; };
+  outputs = inputs: import ./hosts { inherit inputs; };
 }

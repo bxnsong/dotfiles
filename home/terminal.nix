@@ -28,7 +28,7 @@ in
 {
   programs = {
     ghostty = {
-      enable = true;
+      enable = lib.mkDefault true;
       themes.luna = {
         palette = lib.imap0 (index: color: "${toString index}=${color}") palette;
         background = hex colors.bg;
@@ -37,7 +37,7 @@ in
         selection-background = hex colors.border;
         selection-foreground = hex colors.fg;
       };
-      settings = {
+      settings = lib.mapAttrs (_: lib.mkDefault) {
         font-size = 12;
         window-padding-x = 16;
         window-padding-y = 6;
@@ -52,11 +52,11 @@ in
     };
 
     zellij = {
-      enable = true;
-      enableZshIntegration = true;
+      enable = lib.mkDefault true;
+      enableZshIntegration = lib.mkDefault true;
       settings = {
-        default_mode = "locked";
-        theme = "luna";
+        default_mode = lib.mkDefault "locked";
+        theme = lib.mkDefault "luna";
         themes.luna = {
           inherit (colors) fg bg;
           inherit (ansi)

@@ -1,6 +1,5 @@
 {
   username = "ben";
-  default = true;
 
   home =
     { pkgs, ... }:

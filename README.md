@@ -8,10 +8,16 @@
 4. For a new machine, [add a host](#add-a-host) first. For an existing machine, use its registered name below.
 5. Run the command for your platform, replacing the example names with yours.
    - **macOS** — `sudo nix run github:nix-darwin/nix-darwin/master#darwin-rebuild -- switch --flake .#seol`
-   - **WSL** — `nix run github:nix-community/home-manager/master -- switch --flake .#ben`
+   - **WSL** — `nix run github:nix-community/home-manager/master -- switch --flake .#ben@san`
 6. Reopen the terminal. Run `just check` to evaluate every host and `just switch` to apply the current machine's configuration.
 
-**macOS removes unlisted Homebrew packages on switch.** Review the shared and host-specific casks before installing.
+**Only `seol` removes unlisted Homebrew packages on switch.** Other Macs keep them unless the host sets `darwin.homebrew.onActivation.cleanup = "uninstall";`.
+
+## Layout
+
+- [hosts/](hosts/) discovers one file per machine and builds the flake outputs.
+- [darwin/](darwin/) contains shared macOS settings and Homebrew configuration.
+- [home/](home/) contains reusable Home Manager modules. Macs also load [home/darwin.nix](home/darwin.nix).
 
 ## Add a host
 
@@ -23,6 +29,9 @@ On macOS, use the name from `scutil --get LocalHostName`. For example, `hosts/da
 {
   username = "alex";
   darwin.homebrew.casks = [ "notion" ];
+  darwin.system.keyboard.remapCapsLockToControl = false;
+  home.programs.ghostty.settings.font-size = 14;
+  home.programs.omniwm.enable = false;
   home.programs.git.settings.user = {
     name = "Alex";
     email = "alex@example.com";
@@ -30,12 +39,14 @@ On macOS, use the name from `scutil --get LocalHostName`. For example, `hosts/da
 }
 ```
 
-On Linux or WSL, use `hostname -s`. A file named `hosts/linux/nova.nix` containing `{ username = "alex"; }` creates `.#alex@nova`. Set `default = true;` on at most one Linux host per user to also provide `.#alex` as a fallback. The existing `.#ben` points to `.#ben@san`.
+On Linux or WSL, use `hostname -s`. A file named `hosts/linux/nova.nix` containing `{ username = "alex"; }` creates `.#alex@nova`. For `just switch` to select the right configuration, the username and hostname must match the current machine.
 
 The default systems are `aarch64-darwin` and `x86_64-linux`. Set `system` alongside `username` to override one. For settings that need `pkgs` or `config`, use a module function as in [seol.nix](hosts/darwin/seol.nix) or [san.nix](hosts/linux/san.nix).
 
 Add the host file to Git before evaluating, for example `git add hosts/darwin/nova.nix`. The flake discovers tracked files automatically on your local branch.
 
 ### Migrating a local branch
+
+Remove `default = true;` from Linux host files and use `.#username@hostname` for explicit switches. For example, use `.#ben@san` in place of `.#ben`.
 
 Move the username and any system override from `flake.nix` into the host file. The flake no longer loads `home/<hostname>.nix` automatically. Move that module under `home` and adjust relative paths, or keep it with an explicit import such as `home = ../../home/nova.nix;`. Run `just check` before switching.

@@ -1,10 +1,13 @@
 {
   username = "ben";
 
-  darwin.homebrew.casks = [
-    "macpacker"
-    "onedrive"
-  ];
+  darwin.homebrew = {
+    onActivation.cleanup = "uninstall";
+    casks = [
+      "macpacker"
+      "onedrive"
+    ];
+  };
 
   home =
     { pkgs, ... }:

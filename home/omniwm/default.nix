@@ -1,4 +1,9 @@
-{ pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   barHeight = 32;
   withBarHeight =
@@ -24,10 +29,10 @@ let
   '';
 in
 {
-  programs.omniwm.enable = true;
+  programs.omniwm.enable = lib.mkDefault true;
 
   # The pinned Home Manager module still writes TOML. OmniWM 0.9 uses Luau.
-  xdg.configFile = {
+  xdg.configFile = lib.mkIf config.programs.omniwm.enable {
     "omniwm/init.luau".source = ./init.luau;
     "omniwm/settings.luau".text = withBarHeight ./settings.luau;
     "omniwm/shell/shell.luau".text = withBarHeight ./shell.luau;

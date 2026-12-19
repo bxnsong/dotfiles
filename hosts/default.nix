@@ -17,11 +17,10 @@ let
     {
       username,
       system ? "x86_64-linux",
-      default ? false,
       home ? { },
     }:
-    let
-      configuration = inputs.home-manager.lib.homeManagerConfiguration {
+    lib.nameValuePair "${username}@${hostname}" (
+      inputs.home-manager.lib.homeManagerConfiguration {
         pkgs = import inputs.nixpkgs { inherit system; };
         extraSpecialArgs = { inherit inputs; };
         modules = [
@@ -35,12 +34,8 @@ let
             };
           }
         ];
-      };
-    in
-    {
-      "${username}@${hostname}" = configuration;
-    }
-    // lib.optionalAttrs default { ${username} = configuration; };
+      }
+    );
 
   mkDarwin =
     hostname:
@@ -51,11 +46,12 @@ let
       home ? { },
     }:
     inputs.nix-darwin.lib.darwinSystem {
-      specialArgs = { inherit system username; };
+      specialArgs = { inherit inputs system username; };
       modules = [
-        ../hosts/common/darwin.nix
+        ../darwin
         darwin
         inputs.home-manager.darwinModules.home-manager
+        inputs.nix-homebrew.darwinModules.nix-homebrew
         {
           networking.hostName = hostname;
           networking.computerName = hostname;
@@ -67,29 +63,14 @@ let
             users.${username}.imports = [
               ../home
               home
-              ../home/default.darwin.nix
+              ../home/darwin.nix
             ];
-          };
-        }
-        inputs.nix-homebrew.darwinModules.nix-homebrew
-        {
-          nix-homebrew = {
-            enable = true;
-            autoMigrate = true;
-            user = username;
-            taps = with inputs; {
-              "homebrew/homebrew-core" = homebrew-core;
-              "homebrew/homebrew-cask" = homebrew-cask;
-            };
-            mutableTaps = false;
           };
         }
       ];
     };
 in
 {
-  darwinConfigurations = lib.mapAttrs mkDarwin (hosts ../hosts/darwin);
-  homeConfigurations = lib.foldl' lib.attrsets.unionOfDisjoint { } (
-    lib.mapAttrsToList mkLinux (hosts ../hosts/linux)
-  );
+  darwinConfigurations = lib.mapAttrs mkDarwin (hosts ./darwin);
+  homeConfigurations = lib.mapAttrs' mkLinux (hosts ./linux);
 }

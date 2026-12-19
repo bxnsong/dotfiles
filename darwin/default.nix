@@ -7,6 +7,7 @@
   ...
 }:
 let
+  inherit (lib) mkDefault;
   user = lib.escapeShellArg username;
   screenshots = "${config.users.users.${username}.home}/Documents/Screenshots";
   disabledHotkey =
@@ -30,15 +31,17 @@ let
     );
 in
 {
+  imports = [ ./homebrew.nix ];
+
   nix.settings.experimental-features = "nix-command flakes";
   nixpkgs = {
     config.allowUnfree = true;
-    hostPlatform = lib.mkDefault system;
+    hostPlatform = mkDefault system;
   };
 
   users.users.${username}.home = "/Users/${username}";
 
-  power.sleep.display = "never";
+  power.sleep.display = mkDefault "never";
 
   security.pam.services.sudo_local = {
     reattach = true;
@@ -66,30 +69,30 @@ in
     };
 
     keyboard = {
-      enableKeyMapping = true;
-      remapCapsLockToControl = true;
+      enableKeyMapping = mkDefault true;
+      remapCapsLockToControl = mkDefault true;
     };
     defaults = {
-      finder.AppleShowAllFiles = true;
+      finder.AppleShowAllFiles = mkDefault true;
       loginwindow.GuestEnabled = false;
       screencapture.location = screenshots;
       screencapture.type = "png";
 
       dock = {
-        persistent-apps = [ ];
-        autohide = true;
-        show-recents = false;
+        persistent-apps = mkDefault [ ];
+        autohide = mkDefault true;
+        show-recents = mkDefault false;
       };
 
-      ".GlobalPreferences"."com.apple.mouse.scaling" = -1.0;
+      ".GlobalPreferences"."com.apple.mouse.scaling" = mkDefault (-1.0);
 
       NSGlobalDomain = {
-        "com.apple.swipescrolldirection" = false;
-        _HIHideMenuBar = true;
-        AppleInterfaceStyle = "Dark";
-        KeyRepeat = 1;
-        InitialKeyRepeat = 10;
-        ApplePressAndHoldEnabled = false;
+        "com.apple.swipescrolldirection" = mkDefault false;
+        _HIHideMenuBar = mkDefault true;
+        AppleInterfaceStyle = mkDefault "Dark";
+        KeyRepeat = mkDefault 1;
+        InitialKeyRepeat = mkDefault 10;
+        ApplePressAndHoldEnabled = mkDefault false;
       };
 
       CustomUserPreferences = {
@@ -113,7 +116,7 @@ in
   ];
 
   services.jankyborders = {
-    enable = true;
+    enable = mkDefault true;
     # Borders probes Accessibility before reading ax_focus=off.
     package = pkgs.jankyborders.overrideAttrs (old: {
       postPatch = (old.postPatch or "") + ''
@@ -121,17 +124,9 @@ in
           --replace-fail 'g_settings.ax_focus = ax_check_trust(true);' ""
       '';
     });
-    style = "square";
-    width = 3.0;
-    active_color = "0xffffffff";
-    inactive_color = "0x00000000";
-  };
-
-  homebrew = {
-    enable = true;
-    onActivation.cleanup = "uninstall";
-    global.autoUpdate = false;
-    casks = [ "thebrowsercompany-dia" ];
-    taps = builtins.attrNames config.nix-homebrew.taps;
+    style = mkDefault "square";
+    width = mkDefault 3.0;
+    active_color = mkDefault "0xffffffff";
+    inactive_color = mkDefault "0x00000000";
   };
 }

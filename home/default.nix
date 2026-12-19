@@ -123,8 +123,6 @@
         ls = "eza --icons=always";
         lg = "lazygit";
         cat = "bat";
-        nnn = "nnn -APp";
-        mux = "tmuxinator";
       };
       sessionVariables = {
         EDITOR = "nvim";
@@ -180,7 +178,7 @@
 
     fzf = {
       enable = true;
-      defaultCommand = "fd --type f --color=always --exclude .git --ignore-file ~/.gitignore";
+      defaultCommand = "fd --type f --color=always --exclude .git";
       defaultOptions = [ "--multi" ];
       colors = {
         "bg+" = "#1c1c1c";
@@ -321,7 +319,7 @@
         theme = "luna";
         macos-titlebar-style = "hidden";
         macos-option-as-alt = true;
-        clipboard-read = "allow";
+        clipboard-read = "ask";
         clipboard-write = "allow";
         copy-on-select = "clipboard";
       };

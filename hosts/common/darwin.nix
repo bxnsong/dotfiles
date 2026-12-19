@@ -7,6 +7,29 @@
   pkgs,
   ...
 }:
+let
+  user = lib.escapeShellArg username;
+  screenshots = "${config.users.users.${username}.home}/Documents/Screenshots";
+  disabledHotkey =
+    modifiers:
+    lib.escapeShellArg (
+      lib.generators.toPlist { escape = true; } (
+        {
+          enabled = false;
+        }
+        // lib.optionalAttrs (modifiers != null) {
+          value = {
+            type = "standard";
+            parameters = [
+              32
+              49
+              modifiers
+            ];
+          };
+        }
+      )
+    );
+in
 {
   nix.settings.experimental-features = "nix-command flakes";
   nixpkgs = {
@@ -29,11 +52,25 @@
 
   system.activationScripts = {
     preActivation.text = ''
-      mkdir -p /Users/${username}/Documents/Screenshots
+      (
+        screenshots=${lib.escapeShellArg screenshots}
+        sudo -u ${user} -- mkdir -p "$screenshots"
+        # Repair the old root-owned directory without following redirected paths.
+        cd -P "$screenshots" || exit 1
+        if [[ "$(pwd -P)" == "$screenshots" && "$(/usr/bin/stat -f %u .)" == 0 ]]; then
+          /usr/sbin/chown ${user} .
+        fi
+      )
     '';
     postActivation.text = ''
-      # Following line should allow us to avoid a logout/login cycle when changing settings
-      sudo -u ${username} /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u
+      # Merge input source (60/61) and Spotlight (64/65) shortcuts with the user's other shortcuts.
+      launchctl asuser "$(id -u ${user})" sudo -u ${user} -- defaults write \
+        com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add \
+        60 ${disabledHotkey null} \
+        61 ${disabledHotkey null} \
+        64 ${disabledHotkey 1048576} \
+        65 ${disabledHotkey 1572864}
+      sudo -u ${user} /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u
     '';
   };
 
@@ -45,7 +82,7 @@
     defaults = {
       finder.AppleShowAllFiles = true;
       loginwindow.GuestEnabled = false;
-      screencapture.location = "~/Documents/Screenshots";
+      screencapture.location = screenshots;
       screencapture.type = "png";
 
       dock = {
@@ -73,42 +110,6 @@
         };
         "com.raycast.macos" = {
           raycastGlobalHotkey = "Command-49";
-        };
-        "com.apple.symbolichotkeys" = {
-          AppleSymbolicHotKeys = {
-            "60" = {
-              # Disable '^ + Space' for selecting the previous input source
-              enabled = false;
-            };
-            "61" = {
-              # Disable '^ + Option + Space' for selecting the next input source
-              enabled = false;
-            };
-            "64" = {
-              # Disable 'Cmd + Space' for Spotlight Search
-              enabled = false;
-              value = {
-                parameters = [
-                  32
-                  49
-                  1048576
-                ];
-                type = "standard";
-              };
-            };
-            "65" = {
-              # Disable 'Cmd + Alt + Space' for Finder search window
-              enabled = false;
-              value = {
-                parameters = [
-                  32
-                  49
-                  1572864
-                ];
-                type = "standard";
-              };
-            };
-          };
         };
       };
     };
@@ -139,7 +140,7 @@
   homebrew = {
     enable = true;
     onActivation = {
-      cleanup = "zap";
+      cleanup = "uninstall";
       autoUpdate = true;
       upgrade = true;
     };

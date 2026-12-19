@@ -1,3 +1,4 @@
+{ pkgs }:
 let
   # Match luna.nvim's palette keys so Neovim can use these colours directly.
   colors = {
@@ -29,6 +30,13 @@ let
 in
 {
   inherit colors;
+
+  source = pkgs.fetchFromGitHub {
+    owner = "WTFox";
+    repo = "luna.nvim";
+    rev = "575b27d51cae6d5c07c769ed8754e51ea9ad8c85";
+    hash = "sha256-HcMJnNcbVrmNfGw3/4tXVl1Q0l8ZDxJaN9ahBnJRGk4=";
+  };
 
   ansi = {
     inherit (colors) black;

@@ -7,17 +7,11 @@
 }:
 let
   inherit (luna) colors;
-  lunaSource = pkgs.fetchFromGitHub {
-    owner = "WTFox";
-    repo = "luna.nvim";
-    rev = "575b27d51cae6d5c07c769ed8754e51ea9ad8c85";
-    hash = "sha256-HcMJnNcbVrmNfGw3/4tXVl1Q0l8ZDxJaN9ahBnJRGk4=";
-  };
 
   # Keep upstream's Bat syntax rules and translate its palette in one pass.
   batTheme = pkgs.runCommandLocal "luna.tmTheme" { } ''
     ${pkgs.neovim-unwrapped}/bin/nvim -u NONE -i NONE -l - <<'LUA'
-    vim.opt.runtimepath:prepend("${lunaSource}")
+    vim.opt.runtimepath:prepend("${luna.source}")
     local upstream = require("luna.palette")
     local colors = ${lib.generators.toLua { } colors}
     local replacements = { [upstream.cursor_line.bg] = colors.cursor_line.bg }
@@ -26,7 +20,7 @@ let
         replacements[upstream[key]] = color
       end
     end
-    local theme = vim.fn.readfile("${lunaSource}/extras/bat/luna.tmTheme", "b")
+    local theme = vim.fn.readfile("${luna.source}/extras/bat/luna.tmTheme", "b")
     for i, line in ipairs(theme) do
       theme[i] = line:gsub("#%x%x%x%x%x%x", replacements)
     end

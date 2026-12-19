@@ -1,6 +1,6 @@
 { pkgs, ... }:
 {
-  imports = [ ./omniwm.nix ];
+  imports = [ ./omniwm ];
 
   home.packages = with pkgs; [
     discord

@@ -19,8 +19,13 @@
 | `home/git/default.nix` | Git, GitHub CLI, Delta, Difftastic and Lazygit |
 | `home/development.nix` | Neovim, Codex and development toolchains |
 | `home/default.darwin.nix` | macOS apps and package overrides |
-| `home/omniwm.nix` | Window management, shortcuts and the top bar |
+| `home/omniwm/settings.luau` | Workspaces, number shortcuts and window gaps |
+| `home/omniwm/init.luau` | Keybindings and window actions |
+| `home/omniwm/shell.luau` | Top bar layout and widgets |
+| `home/omniwm/default.nix` | Bar height, Geist fonts and Home Manager integration |
 | `home/seol.nix`, `home/san.nix` | Host-specific Home Manager settings |
+
+Home Manager substitutes `BAR_HEIGHT` in both `settings.luau` and `shell.luau`. Edit `barHeight` in `home/omniwm/default.nix` to keep the bar and top gap in sync.
 
 System-wide macOS settings, JankyBorders and Homebrew live in `hosts/common/darwin.nix`. Additional casks for `seol` live in `hosts/darwin/seol.nix`.
 

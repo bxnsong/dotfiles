@@ -8,7 +8,7 @@ insert_final_newline = true
 [*.nix]
 indent_size = 2
 
-[*.lua]
+[*.{lua,luau}]
 indent_style = space
 indent_size = 2
 max_line_length = 120

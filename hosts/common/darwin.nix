@@ -137,11 +137,7 @@ in
 
   homebrew = {
     enable = true;
-    onActivation = {
-      cleanup = "uninstall";
-      autoUpdate = false;
-      upgrade = false;
-    };
+    onActivation.cleanup = "uninstall";
     global.autoUpdate = false;
     casks = [ "thebrowsercompany-dia" ];
     taps = builtins.attrNames config.nix-homebrew.taps;

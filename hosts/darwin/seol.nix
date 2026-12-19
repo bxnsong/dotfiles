@@ -1,8 +1,6 @@
-_: {
-  homebrew = {
-    casks = [
-      "macpacker"
-      "onedrive"
-    ];
-  };
+{
+  homebrew.casks = [
+    "macpacker"
+    "onedrive"
+  ];
 }

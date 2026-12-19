@@ -58,8 +58,16 @@ Edit `colors` in `home/luna.nix` and run `just switch` to update Ghostty, Zellij
 
 ## Just (after initial install)
 
-- `just check` checks formatting with nixfmt, lints with Statix and evaluates both hosts without building, activating or updating `flake.lock`.
-- `just switch` applies the configuration for the current host.
+| Command | What it does |
+| --- | --- |
+| `just check` | Checks formatting with nixfmt, lints with Statix and evaluates both hosts without activating either one. |
+| `just switch` | Applies the current host's configuration using the existing `flake.lock`. |
+| `just update` | Updates `flake.lock`, checks both hosts and switches the current host. On macOS it then runs `brew upgrade` against the newly activated taps. |
+| `just clean` | Prunes old macOS system or WSL Home Manager generations with a 30-day cutoff, then garbage-collects unreferenced Nix store paths. |
+
+On macOS, switching still installs newly declared Homebrew packages and removes unlisted ones. It skips automatic updates and upgrades. Apps that update themselves can still do so.
+
+If an update fails, inspect `git diff -- flake.lock` before retrying. Cleanup is separate from updates because you lose the ability to roll back to pruned generations.
 
 ## SSH key for Git (if we intend on editing)
 

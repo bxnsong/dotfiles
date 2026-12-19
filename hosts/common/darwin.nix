@@ -139,10 +139,10 @@ in
     enable = true;
     onActivation = {
       cleanup = "uninstall";
-      autoUpdate = true;
-      upgrade = true;
+      autoUpdate = false;
+      upgrade = false;
     };
-    global.autoUpdate = true;
+    global.autoUpdate = false;
     casks = [
       "desktoppr"
       "thebrowsercompany-dia"

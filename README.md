@@ -1,52 +1,78 @@
 # dotfiles
 
-## Install
+My Nix configuration for macOS, Linux and WSL2.
 
-1. Sign in as the account that will own the configuration.
-2. Run `curl -fsSL https://install.determinate.systems/nix | sh -s -- install`. Choose **No** when offered Determinate Nix.
-3. Reopen the terminal and run `git clone https://github.com/bxnsong/dotfiles.git && cd dotfiles`.
-4. For a new machine, [add a host](#add-a-host) first. For an existing machine, use its registered name below.
-5. Run the command for your platform, replacing the example names with yours.
-   - **macOS** — `sudo nix run github:nix-darwin/nix-darwin/master#darwin-rebuild -- switch --flake .#seol`
-   - **WSL** — `nix run github:nix-community/home-manager/master -- switch --flake .#ben@san`
-6. Reopen the terminal. Run `just check` to evaluate every host and `just switch` to apply the current machine's configuration.
+## Setup
 
-**Only `seol` removes unlisted Homebrew packages on switch.** Other Macs keep them unless the host sets `darwin.homebrew.onActivation.cleanup = "uninstall";`.
+Sign in as the user who will run these dotfiles. If Nix isn't installed, use the [official Nix installer](https://github.com/NixOS/nix-installer#nix-installer) with flakes enabled.
 
-## Layout
+```sh
+curl -sSfL https://channels.nixos.org/nix-latest/nix-installer | sh -s -- install --enable-flakes
+```
 
-- [hosts/](hosts/) discovers one file per machine and builds the flake outputs.
-- [darwin/](darwin/) contains shared macOS settings and Homebrew configuration.
-- [home/](home/) contains reusable Home Manager modules. Macs also load [home/darwin.nix](home/darwin.nix).
+Open a new terminal, clone the repo and apply the configuration.
 
-## Add a host
+```sh
+git clone https://github.com/bxnsong/dotfiles.git
+cd dotfiles
+nix run --inputs-from . nixpkgs#just -- bootstrap
+```
 
-Create one file per machine. Only `username` is required. Put Home Manager settings under `home` on either platform and macOS system settings under `darwin`.
+Bootstrap reuses the configuration for your machine. On a new machine, it asks for your Git commit name and email, then creates and stages a host file. Press Enter to skip either prompt.
 
-On macOS, use the name from `scutil --get LocalHostName`. For example, `hosts/darwin/nova.nix` creates the target `.#nova`.
+Reopen your terminal when setup finishes.
+
+## After installation
+
+### Raycast on macOS
+
+Setup disables Spotlight’s keyboard shortcuts and assigns ⌘Space to Raycast. Launch Raycast once from the terminal to finish setup.
+
+```sh
+open "$HOME/Applications/Home Manager Apps/Raycast.app"
+```
+
+Enable launch at login in Raycast. If ⌘Space still doesn’t work, run `just switch` from the repo and restart Raycast.
+
+### GitHub SSH (optional)
+
+To push changes over SSH, run these commands from the repo. The [GitHub CLI](https://cli.github.com/manual/gh_auth_login) will prompt you to upload an existing public key or create a new key.
+
+```sh
+gh auth login --hostname github.com --git-protocol ssh
+git remote set-url origin git@github.com:bxnsong/dotfiles.git
+```
+
+### Zsh on WSL
+
+If WSL still opens Bash, register Zsh in `/etc/shells` and set it as your login shell.
+
+```sh
+if zsh_path=$(command -v zsh); then
+  grep -Fxq "$zsh_path" /etc/shells || echo "$zsh_path" | sudo tee -a /etc/shells
+  chsh -s "$zsh_path"
+fi
+```
+
+Close and reopen WSL to start Zsh.
+
+## Example host
+
+On an Apple Silicon Mac named `nova`, you could edit `hosts/darwin/nova.nix` to install Notion and increase Ghostty’s font size.
 
 ```nix
 {
   username = "alex";
+  system = "aarch64-darwin";
+
   darwin.homebrew.casks = [ "notion" ];
-  darwin.system.keyboard.remapCapsLockToControl = false;
-  home.programs.ghostty.settings.font-size = 14;
-  home.programs.omniwm.enable = false;
+
   home.programs.git.settings.user = {
     name = "Alex";
     email = "alex@example.com";
   };
+  home.programs.ghostty.settings.font-size = 14;
 }
 ```
 
-On Linux or WSL, use `hostname -s`. A file named `hosts/linux/nova.nix` containing `{ username = "alex"; }` creates `.#alex@nova`. For `just switch` to select the right configuration, the username and hostname must match the current machine.
-
-The default systems are `aarch64-darwin` and `x86_64-linux`. Set `system` alongside `username` to override one. For settings that need `pkgs` or `config`, use a module function as in [seol.nix](hosts/darwin/seol.nix) or [san.nix](hosts/linux/san.nix).
-
-Add the host file to Git before evaluating, for example `git add hosts/darwin/nova.nix`. The flake discovers tracked files automatically on your local branch.
-
-### Migrating a local branch
-
-Remove `default = true;` from Linux host files and use `.#username@hostname` for explicit switches. For example, use `.#ben@san` in place of `.#ben`.
-
-Move the username and any system override from `flake.nix` into the host file. The flake no longer loads `home/<hostname>.nix` automatically. Move that module under `home` and adjust relative paths, or keep it with an explicit import such as `home = ../../home/nova.nix;`. Run `just check` before switching.
+Run `just switch` from the repo to apply your changes. Use `just check` to check the configuration without applying it.

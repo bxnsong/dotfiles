@@ -7,17 +7,11 @@
   ];
 
   home =
-    { config, pkgs, ... }:
+    { pkgs, ... }:
     {
       imports = [ ../../home/git/ben.nix ];
 
-      home.packages = [
-        (import ../../home/scripts/download-song.nix {
-          inherit pkgs;
-          destination = "${config.home.homeDirectory}/OneDrive/Documents/Music/Samples/References";
-        })
-        pkgs.orbstack
-      ];
+      home.packages = [ pkgs.orbstack ];
 
       # Docker discovers CLI plugins separately from executables on PATH.
       home.file = {

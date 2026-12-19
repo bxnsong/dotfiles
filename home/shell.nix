@@ -65,9 +65,39 @@ in
 
     starship = {
       enable = true;
-      settings = lib.importTOML ./starship/starship.toml // {
+      settings = {
         palette = "luna";
         palettes.luna = luna.ansi;
+
+        format = "$username$hostname$directory$git_branch$git_state$cmd_duration$line_break$python$character";
+
+        directory.style = "blue";
+
+        character = {
+          success_symbol = "[❯](purple)";
+          error_symbol = "[❯](red)";
+          vimcmd_symbol = "[❮](green)";
+        };
+
+        git_branch = {
+          format = "[$branch]($style)";
+          style = "bright-black";
+        };
+
+        git_state = {
+          format = "([$state( $progress_current/$progress_total)]($style)) ";
+          style = "bright-black";
+        };
+
+        cmd_duration = {
+          format = "[$duration]($style) ";
+          style = "yellow";
+        };
+
+        python = {
+          format = "[$virtualenv]($style) ";
+          style = "bright-black";
+        };
       };
     };
 

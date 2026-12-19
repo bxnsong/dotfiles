@@ -94,23 +94,6 @@ return {
   },
 
   {
-    "yashguptaz/calvera-dark.nvim",
-    enabled = false,
-    lazy = false,
-    name = "calvera",
-    init = function()
-      vim.g.calvera_contrast = true
-      vim.g.calvera_italic_comments = true
-      vim.g.calvera_italic_keywords = true
-      vim.g.calvera_italic_functions = true
-      vim.g.calvera_italic_variables = false
-    end,
-    config = function()
-      vim.cmd.colorscheme("calvera")
-    end,
-  },
-
-  {
     "ruifm/gitlinker.nvim",
     dependencies = { "ojroques/vim-oscyank" },
     opts = {

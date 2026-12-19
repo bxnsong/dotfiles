@@ -1,5 +1,4 @@
 {
-  inputs,
   config,
   lib,
   system,
@@ -34,14 +33,10 @@ in
   nix.settings.experimental-features = "nix-command flakes";
   nixpkgs = {
     config.allowUnfree = true;
-    hostPlatform = lib.mkDefault "${system}";
-    overlays = [ ];
+    hostPlatform = lib.mkDefault system;
   };
 
-  system.stateVersion = 6;
-
   users.users.${username}.home = "/Users/${username}";
-  system.primaryUser = "${username}";
 
   power.sleep.display = "never";
 
@@ -50,31 +45,34 @@ in
     touchIdAuth = true;
   };
 
-  system.activationScripts = {
-    preActivation.text = ''
-      (
-        screenshots=${lib.escapeShellArg screenshots}
-        sudo -u ${user} -- mkdir -p "$screenshots"
-        # Repair the old root-owned directory without following redirected paths.
-        cd -P "$screenshots" || exit 1
-        if [[ "$(pwd -P)" == "$screenshots" && "$(/usr/bin/stat -f %u .)" == 0 ]]; then
-          /usr/sbin/chown ${user} .
-        fi
-      )
-    '';
-    postActivation.text = ''
-      # Merge input source (60/61) and Spotlight (64/65) shortcuts with the user's other shortcuts.
-      launchctl asuser "$(id -u ${user})" sudo -u ${user} -- defaults write \
-        com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add \
-        60 ${disabledHotkey null} \
-        61 ${disabledHotkey null} \
-        64 ${disabledHotkey 1048576} \
-        65 ${disabledHotkey 1572864}
-      sudo -u ${user} /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u
-    '';
-  };
-
   system = {
+    stateVersion = 6;
+    primaryUser = username;
+
+    activationScripts = {
+      preActivation.text = ''
+        (
+          screenshots=${lib.escapeShellArg screenshots}
+          sudo -u ${user} -- mkdir -p "$screenshots"
+          # Repair the old root-owned directory without following redirected paths.
+          cd -P "$screenshots" || exit 1
+          if [[ "$(pwd -P)" == "$screenshots" && "$(/usr/bin/stat -f %u .)" == 0 ]]; then
+            /usr/sbin/chown ${user} .
+          fi
+        )
+      '';
+      postActivation.text = ''
+        # Merge input source (60/61) and Spotlight (64/65) shortcuts with the user's other shortcuts.
+        launchctl asuser "$(id -u ${user})" sudo -u ${user} -- defaults write \
+          com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add \
+          60 ${disabledHotkey null} \
+          61 ${disabledHotkey null} \
+          64 ${disabledHotkey 1048576} \
+          65 ${disabledHotkey 1572864}
+        sudo -u ${user} /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u
+      '';
+    };
+
     keyboard = {
       enableKeyMapping = true;
       remapCapsLockToControl = true;
@@ -149,7 +147,6 @@ in
       "desktoppr"
       "thebrowsercompany-dia"
     ];
-    brews = [ ];
     taps = builtins.attrNames config.nix-homebrew.taps;
   };
 }

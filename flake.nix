@@ -21,25 +21,22 @@
       url = "github:Homebrew/homebrew-bundle";
       flake = false;
     };
-    sops-nix.url = "github:Mic92/sops-nix";
-    sops-nix.inputs.nixpkgs.follows = "nixpkgs";
     codex-cli-nix.url = "github:sadjow/codex-cli-nix";
   };
   outputs =
-    { self, ... }@inputs:
+    inputs:
     let
-      inherit (self) outputs;
-      libx = import ./lib { inherit inputs outputs; };
+      inherit (import ./lib { inherit inputs; }) mkLinux mkDarwin;
     in
     {
       homeConfigurations = {
-        ben = libx.mkLinux {
+        ben = mkLinux {
           hostname = "san";
           username = "ben";
         };
       };
       darwinConfigurations = {
-        seol = libx.mkDarwin {
+        seol = mkDarwin {
           hostname = "seol";
           username = "ben";
         };

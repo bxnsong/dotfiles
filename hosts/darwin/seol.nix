@@ -1,6 +1,5 @@
 _: {
   homebrew = {
-    brews = [ ];
     casks = [
       "firefox"
       "macpacker"

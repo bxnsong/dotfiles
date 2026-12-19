@@ -7,6 +7,22 @@
 | `seol`   | macOS    | Personal    |
 | `san`    | WSL      | Personal    |
 
+## Configuration
+
+`home/default.nix` imports the shared Home Manager modules for both hosts.
+
+| File | Settings |
+| --- | --- |
+| `home/shell.nix` | Zsh, Starship, fzf, Bat and command-line tools |
+| `home/terminal.nix` | Ghostty and Zellij |
+| `home/git/default.nix` | Git, GitHub CLI, Delta, Difftastic and Lazygit |
+| `home/development.nix` | Neovim, Codex and development toolchains |
+| `home/default.darwin.nix` | macOS apps and package overrides |
+| `home/omniwm.nix` | Window management, shortcuts and the top bar |
+| `home/seol.nix`, `home/san.nix` | Host-specific Home Manager settings |
+
+System-wide macOS settings, JankyBorders and Homebrew live in `hosts/common/darwin.nix`. Additional casks for `seol` live in `hosts/darwin/seol.nix`.
+
 ## Mac
 
 - [ ] `sudo scutil --set LocalHostName <hostname>`

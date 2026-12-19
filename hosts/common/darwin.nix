@@ -51,15 +51,7 @@ in
 
     activationScripts = {
       preActivation.text = ''
-        (
-          screenshots=${lib.escapeShellArg screenshots}
-          sudo -u ${user} -- mkdir -p "$screenshots"
-          # Repair the old root-owned directory without following redirected paths.
-          cd -P "$screenshots" || exit 1
-          if [[ "$(pwd -P)" == "$screenshots" && "$(/usr/bin/stat -f %u .)" == 0 ]]; then
-            /usr/sbin/chown ${user} .
-          fi
-        )
+        sudo -u ${user} -- mkdir -p ${lib.escapeShellArg screenshots}
       '';
       postActivation.text = ''
         # Merge input source (60/61) and Spotlight (64/65) shortcuts with the user's other shortcuts.

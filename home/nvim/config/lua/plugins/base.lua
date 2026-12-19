@@ -178,12 +178,6 @@ return {
     opts = {
       dashboard = {
         sections = {
-          -- {
-          --   section = "terminal",
-          --   cmd = "chafa ~/Downloads/5600-makima-evil-pfpsgg.png --format symbols --symbols vhalf --size 60x17; sleep .1",
-          --   height = 17,
-          --   padding = 1,
-          -- },
           {
             {
               section = "header",

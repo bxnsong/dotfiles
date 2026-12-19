@@ -41,16 +41,3 @@ clean:
 clean:
     home-manager expire-generations "30 days ago"
     nix store gc
-
-# Initialize OS Setup
-init:
-    just _init-{{os()}}
-
-_init-linux:
-    # Linux init
-
-_init-macos:
-    # macOS init
-
-_init-windows:
-    # Windows init

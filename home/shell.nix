@@ -36,7 +36,6 @@ let
 in
 {
   home.packages = with pkgs; [
-    chafa
     tldr
     unzip
   ];
@@ -50,7 +49,6 @@ in
 
     zsh = {
       enable = true;
-      enableCompletion = true;
       autosuggestion.enable = true;
       syntaxHighlighting.enable = true;
       dotDir = "${config.xdg.configHome}/zsh";

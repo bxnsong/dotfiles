@@ -53,7 +53,8 @@ Edit `colors` in `home/luna.nix` and run `just switch` to update Ghostty, Zellij
 
 ## Just (after initial install)
 
-- `just switch`
+- `just check` checks formatting with nixfmt, lints with Statix and evaluates both hosts without building, activating or updating `flake.lock`.
+- `just switch` applies the configuration for the current host.
 
 ## SSH key for Git (if we intend on editing)
 

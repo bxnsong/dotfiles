@@ -1,37 +1,41 @@
+{ lib, luna, ... }:
+let
+  inherit (luna) ansi colors;
+  # Ghostty expects indexed colours in ANSI order, then the extended Luna slots.
+  names = [
+    "black"
+    "red"
+    "green"
+    "yellow"
+    "blue"
+    "purple"
+    "cyan"
+    "white"
+  ];
+  palette =
+    map (name: ansi.${name}) names
+    ++ map (name: ansi."bright-${name}") names
+    ++ (with colors; [
+      grey_light
+      signal
+      bg_alt
+      border
+      grey
+      silver
+    ]);
+  hex = lib.removePrefix "#";
+in
 {
   programs = {
     ghostty = {
       enable = true;
       themes.luna = {
-        palette = [
-          "0=#000000"
-          "1=#e08585"
-          "2=#6fbe80"
-          "3=#c2916a"
-          "4=#75a1c7"
-          "5=#c4a8d6"
-          "6=#75a1c7"
-          "7=#c7c7c7"
-          "8=#888888"
-          "9=#e08585"
-          "10=#6fbe80"
-          "11=#d9a35a"
-          "12=#8c9cb8"
-          "13=#c4a8d6"
-          "14=#75a1c7"
-          "15=#ffffff"
-          "16=#a8a8a8"
-          "17=#c2916a"
-          "18=#1c1c1c"
-          "19=#404040"
-          "20=#888888"
-          "21=#c7c7c7"
-        ];
-        background = "060606";
-        foreground = "e4e4e8";
-        cursor-color = "e4e4e8";
-        selection-background = "404040";
-        selection-foreground = "e4e4e8";
+        palette = lib.imap0 (index: color: "${toString index}=${color}") palette;
+        background = hex colors.bg;
+        foreground = hex colors.fg;
+        cursor-color = hex colors.fg;
+        selection-background = hex colors.border;
+        selection-foreground = hex colors.fg;
       };
       settings = {
         font-size = 12;
@@ -54,17 +58,18 @@
         default_mode = "locked";
         theme = "luna";
         themes.luna = {
-          fg = "#e4e4e8";
-          bg = "#060606";
-          black = "#000000";
-          red = "#ae4949";
-          green = "#6fbe80";
-          yellow = "#d9a35a";
-          blue = "#75a1c7";
-          magenta = "#c4a8d6";
-          cyan = "#75a1c7";
-          white = "#c7c7c7";
-          orange = "#c2916a";
+          inherit (colors) fg bg;
+          inherit (ansi)
+            black
+            green
+            blue
+            cyan
+            white
+            ;
+          red = luna.zellijRed;
+          yellow = ansi.bright-yellow;
+          magenta = ansi.purple;
+          orange = ansi.yellow;
         };
       };
     };

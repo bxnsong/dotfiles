@@ -1,4 +1,7 @@
-{ lib, ... }:
+{ lib, luna, ... }:
+let
+  inherit (luna) colors;
+in
 {
   programs = {
     difftastic.enable = true;
@@ -56,19 +59,19 @@
           nerdFontsVersion = "3";
           theme = {
             activeBorderColor = [
-              "#75a1c7"
+              colors.func
               "bold"
             ];
-            inactiveBorderColor = [ "#404040" ];
-            optionsTextColor = [ "#75a1c7" ];
-            selectedLineBgColor = [ "#212121" ];
-            selectedRangeBgColor = [ "#212121" ];
-            cherryPickedCommitBgColor = [ "#c4a8d6" ];
-            cherryPickedCommitFgColor = [ "#75a1c7" ];
-            unstagedChangesColor = [ "#e08585" ];
-            defaultFgColor = [ "#e4e4e8" ];
+            inactiveBorderColor = [ colors.border ];
+            optionsTextColor = [ colors.func ];
+            selectedLineBgColor = [ colors.cursor_line.bg ];
+            selectedRangeBgColor = [ colors.cursor_line.bg ];
+            cherryPickedCommitBgColor = [ colors.type ];
+            cherryPickedCommitFgColor = [ colors.func ];
+            unstagedChangesColor = [ colors.error ];
+            defaultFgColor = [ colors.fg ];
             searchingActiveBorderColor = [
-              "#d9a35a"
+              colors.warning
               "bold"
             ];
           };

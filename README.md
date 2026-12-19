@@ -13,6 +13,7 @@
 
 | File | Settings |
 | --- | --- |
+| `home/luna.nix` | Shared Luna colours, ANSI mappings and diff highlights |
 | `home/shell.nix` | Zsh, Starship, fzf, Bat and command-line tools |
 | `home/terminal.nix` | Ghostty and Zellij |
 | `home/git/default.nix` | Git, GitHub CLI, Delta, Difftastic and Lazygit |
@@ -22,6 +23,8 @@
 | `home/seol.nix`, `home/san.nix` | Host-specific Home Manager settings |
 
 System-wide macOS settings, JankyBorders and Homebrew live in `hosts/common/darwin.nix`. Additional casks for `seol` live in `hosts/darwin/seol.nix`.
+
+Edit `colors` in `home/luna.nix` and run `just switch` to update Ghostty, Zellij, Starship, fzf, Bat, Lazygit and Neovim. For example, `func` sets the blue accent and `signal` sets the warm accent. Delta and OmniWM use their own Catppuccin themes.
 
 ## Mac
 

@@ -1,6 +1,7 @@
 {
   inputs,
   lib,
+  luna,
   pkgs,
   ...
 }:
@@ -38,8 +39,15 @@
     };
   };
 
-  xdg.configFile.nvim = {
-    source = ./nvim/config;
-    recursive = true;
+  xdg.configFile = {
+    nvim = {
+      source = ./nvim/config;
+      recursive = true;
+    };
+    "nvim/lua/config/luna.lua".text = "return ${
+      lib.generators.toLua { } {
+        inherit (luna) colors diff;
+      }
+    }";
   };
 }

@@ -87,8 +87,23 @@ return {
     "wtfox/luna.nvim",
     lazy = false,
     priority = 1000,
-    opts = {},
-    config = function()
+    opts = {
+      on_colors = function(c)
+        for key, value in pairs(require("config.luna").colors) do
+          c[key] = value
+        end
+        -- Luna computes these aliases before calling on_colors.
+        c.number = c.keyword
+        c.visual, c.float_border = c.border, c.border
+        c.cursor_line_nr.fg = c.silver
+        for key in pairs(c.diag) do
+          c.diag[key] = c[key]
+        end
+        c.git.add.fg, c.git.delete.fg, c.git.change.fg = c.ok, c.error, c.signal
+      end,
+    },
+    config = function(_, opts)
+      require("luna").setup(opts)
       vim.cmd.colorscheme("luna")
     end,
   },

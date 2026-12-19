@@ -46,7 +46,7 @@ Edit `colors` in `home/luna.nix` and run `just switch` to update Ghostty, Zellij
 
 ### Wallpaper
 
-- [ ] `desktoppr data/wallpapers/3.jpg`
+Home Manager sets `data/wallpapers/1.jpg` with desktoppr on first activation. Change the default in `home/default.darwin.nix` or use `desktoppr` to set a different wallpaper manually.
 
 ## WSL
 

@@ -143,10 +143,7 @@ in
       upgrade = false;
     };
     global.autoUpdate = false;
-    casks = [
-      "desktoppr"
-      "thebrowsercompany-dia"
-    ];
+    casks = [ "thebrowsercompany-dia" ];
     taps = builtins.attrNames config.nix-homebrew.taps;
   };
 }

@@ -14,7 +14,11 @@
     {
       imports = [ ../../home/git/ben.nix ];
 
-      home.packages = [ pkgs.orbstack ];
+      home.packages = [
+        pkgs.dust
+        pkgs.ncdu
+        pkgs.orbstack
+      ];
 
       # Docker discovers CLI plugins separately from executables on PATH.
       home.file = {

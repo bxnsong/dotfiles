@@ -12,6 +12,13 @@ let
       file: _: lib.nameValuePair (lib.removeSuffix ".nix" file) (import (dir + "/${file}"))
     ) files;
 
+  nixGc = {
+    nix.gc = {
+      automatic = true;
+      options = "--delete-older-than 14d";
+    };
+  };
+
   mkLinux =
     hostname:
     {
@@ -25,14 +32,21 @@ let
         extraSpecialArgs = { inherit inputs; };
         modules = [
           ../home
+          nixGc
           home
-          {
-            nixpkgs.config.allowUnfree = true;
-            home = {
-              inherit username;
-              homeDirectory = "/home/${username}";
-            };
-          }
+          (
+            { pkgs, ... }:
+            {
+              nixpkgs.config.allowUnfree = true;
+              nix.gc.dates = "Sun 03:15";
+              systemd.user.services.nix-gc.Service.ExecStartPost = "${pkgs.nix}/bin/nix-store --optimise";
+
+              home = {
+                inherit username;
+                homeDirectory = "/home/${username}";
+              };
+            }
+          )
         ];
       }
     );
@@ -49,6 +63,7 @@ let
       specialArgs = { inherit inputs system username; };
       modules = [
         ../darwin
+        nixGc
         darwin
         inputs.home-manager.darwinModules.home-manager
         inputs.nix-homebrew.darwinModules.nix-homebrew

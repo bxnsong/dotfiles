@@ -43,6 +43,12 @@ gh auth login --hostname github.com --git-protocol ssh
 git remote set-url origin git@github.com:bxnsong/dotfiles.git
 ```
 
+### Nix maintenance on Linux and WSL
+
+Home Manager schedules garbage collection for Sundays at 03:15 local time, then optimises the Nix store. The timer catches up when your systemd user session starts if you missed a run.
+
+On WSL, [enable systemd](https://learn.microsoft.com/en-us/windows/wsl/systemd) if needed. After `just switch`, check the next run with `systemctl --user list-timers nix-gc.timer`.
+
 ### Zsh on WSL
 
 If WSL still opens Bash, register Zsh in `/etc/shells` and set it as your login shell.

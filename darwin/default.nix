@@ -33,7 +33,16 @@ in
 {
   imports = [ ./homebrew.nix ];
 
-  nix.settings.experimental-features = "nix-command flakes";
+  nix = {
+    settings.experimental-features = "nix-command flakes";
+    gc.interval = {
+      Weekday = 0;
+      Hour = 3;
+      Minute = 15;
+    };
+    optimise.automatic = true;
+  };
+
   nixpkgs = {
     config.allowUnfree = true;
     hostPlatform = mkDefault system;

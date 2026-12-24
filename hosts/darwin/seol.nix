@@ -26,6 +26,9 @@
         firefox = {
           enable = true;
           package = pkgs.firefox-bin;
+          policies = {
+            DisableAppUpdate = true;
+          };
         };
         go.enable = true;
       };
